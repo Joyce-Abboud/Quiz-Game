@@ -85,3 +85,42 @@ body {
 .incorrect {
     background: #ff9393;
 }
+
+.timer-wrapper {
+    margin-bottom: 16px;
+}
+
+.timer-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.progress-track {
+    width: 100%;
+    height: 10px;
+    background-color: #e5e7eb;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 100%;
+    background-color: #2563eb;
+    transition: width 1s linear, background-color 0.3s ease;
+}
+
+.progress-bar.warning {
+    background-color: #d97706;
+}
+
+.progress-bar.danger {
+    background-color: #dc2626;
+}
+
+.REMOVEIT {
+    height: 0px !important;
+}

@@ -40,15 +40,23 @@ const questions = [
 const questionElement = document.getElementById("question");
 const answerButtons = document.getElementById("answer-buttons");
 const nextButton = document.getElementById("next-btn");
+const timerText = document.getElementById("timer-text");
+const progressBar = document.getElementById("progress-bar");
+const progressTrack = document.getElementById("progress-track");
+const timeWrapper = document.querySelector(".time-wrapper");
 
+const QUESTION_TIME = 15;
 let currentQuestionIndex = 0;
 let score = 0;
+let timeLeft = QUESTION_TIME;
+let timerInterval = null;
 
 function startQuiz() {
     currentQuestionIndex = 0;
     score = 0;
     nextButton.innerHTML = "Next";
     showQuestion();
+
 }
 
 function showQuestion() {
@@ -66,10 +74,53 @@ function showQuestion() {
             button.dataset.correct = answer.correct;
         }
         button.addEventListener("click", selectAnswer);
-    })
+    });
+
+    startTimer();
+}
+
+function startTimer() {
+    timeWrapper.style.display = "block";
+    clearInterval(timerInterval);
+    timeLeft = QUESTION_TIME;
+    updateTimerUI();
+
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerUI();
+
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            handleTimeUp();
+        }
+    }, 1000);
+}
+
+function updateTimerUI() {
+    timerText.textContent = `${timeLeft}s`;
+    const percentage = Math.max(0, (timeLeft / QUESTION_TIME) * 100);
+    progressBar.style.width = `${percentage}%`;
+
+    progressBar.classList.remove("warning", "danger");
+    if (timeLeft <= 5) {
+        progressBar.classList.add("danger");
+    } else if (timeLeft <= 10) {
+        progressBar.classList.add("warning");
+    }
+}
+
+function handleTimeUp() {
+    Array.from(answerButtons.children).forEach(button => {
+        if (button.dataset.correct === "true") {
+            button.classList.add("correct");
+        }
+        button.disabled = true;
+    });
+    nextButton.style.display = "block";
 }
 
 function resetState() {
+    clearInterval(timerInterval);
     nextButton.style.display = "none";
     while (answerButtons.firstChild) {
         answerButtons.removeChild(answerButtons.firstChild);
@@ -77,6 +128,7 @@ function resetState() {
 }
 
 function selectAnswer(e) {
+    clearInterval(timerInterval);
     const selectedBtn = e.target;
     const isCorrect = selectedBtn.dataset.correct === "true";
     if (isCorrect) {
@@ -96,9 +148,11 @@ function selectAnswer(e) {
 
 function showScore() {
     resetState();
+    timeWrapper.style.display = "none";
     questionElement.innerHTML = `You scored ${score} out of ${questions.length}!`;
     nextButton.innerHTML = "Play Again";
     nextButton.style.display = "block";
+
 }
 
 function handleNextButton() {
@@ -113,10 +167,9 @@ function handleNextButton() {
 nextButton.addEventListener("click", () => {
     if (currentQuestionIndex < questions.length) {
         handleNextButton();
-    }
-    else {
+    } else {
         startQuiz();
     }
-})
+});
 
 startQuiz();
